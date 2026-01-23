@@ -23,7 +23,7 @@ jobs:
 
       - name: Pull Docker Image
         run: |
-          docker pull zaheer5580/university-devops-project:staging:latest
+          docker pull zaheer5580/university-devops-project:staging
 
 
       - name: Trigger Render Deployment
