@@ -63,10 +63,10 @@ jobs:
         run: docker image ls
 
       - name: Run Docker Container (Test)
-        run: docker container run -d -p 2222:80 ${{ secrets.DOCKERHUB_USERNAME }}/university-devops-projec:latest
+        run: docker container run -d -p 2222:80 ${{ secrets.DOCKERHUB_USERNAME }}/university-devops-project:latest
 
       - name: Show Running Containers
         run: docker container ls
 
       - name: Push Docker Image to Docker Hub
-        run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/university-devops-projec:latest
+        run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/university-devops-project:latest
