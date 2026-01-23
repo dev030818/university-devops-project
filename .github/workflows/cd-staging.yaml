@@ -3,7 +3,7 @@ name: CD Pipeline for staging - Deploy to Render
 on:
   push:
     branches:
-      - staging
+      - release
 
 jobs:
   deploy:
