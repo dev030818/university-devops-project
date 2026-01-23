@@ -57,16 +57,16 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build Docker Image
-        run: docker image build -t ${{ secrets.DOCKERHUB_USERNAME }}/university-devops-project:staging .
+        run: docker image build -t ${{ secrets.DOCKERHUB_USERNAME }}/university-devops-project:production .
 
       - name: Show Docker Images
         run: docker image ls
 
       - name: Run Docker Container (Test)
-        run: docker container run -d -p 3333:80 ${{ secrets.DOCKERHUB_USERNAME }}/university-devops-project:staging
+        run: docker container run -d -p 3333:80 ${{ secrets.DOCKERHUB_USERNAME }}/university-devops-project:production
 
       - name: Show Running Containers
         run: docker container ls
 
       - name: Push Docker Image to Docker Hub
-        run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/university-devops-project:staging
+        run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/university-devops-project:production
