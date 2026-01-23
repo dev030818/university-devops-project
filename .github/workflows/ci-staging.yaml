@@ -1,0 +1,72 @@
+name: CI - Staging Pipeline
+
+on:
+  pull_request:
+    branches:
+      - staging
+    types:
+      - opened
+      - synchronize
+
+jobs:
+  html-css-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start HTML & CSS Linting
+        run: echo "Starting Linting of HTML & CSS Files"
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install npm Dependencies
+        run: npm install
+
+      - name: Lint HTML Files
+        run: npx htmlhint "**/*.html"
+
+      - name: Lint CSS Files
+        run: npx stylelint "**/*.css"
+
+  parcel-build:
+    runs-on: ubuntu-latest
+    needs: html-css-lint
+    steps:
+      - name: Start Parcel Build
+        run: echo "Parcel Build Job Started"
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install npm Dependencies
+        run: npm install
+
+      - name: Build Website using Parcel
+        run: npx parcel build "./src/index.html" --dist-dir "./dist" --public-url "./" --no-cache
+
+  docker-image-build:
+    needs: parcel-build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository for Docker Build
+        uses: actions/checkout@v4
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build Docker Image
+        run: docker image build -t ${{ secrets.DOCKERHUB_USERNAME }}/university-devops-project:staging .
+
+      - name: Show Docker Images
+        run: docker image ls
+
+      - name: Run Docker Container (Test)
+        run: docker container run -d -p 8080:80 ${{ secrets.DOCKERHUB_USERNAME }}/university-devops-project:staging
+
+      - name: Show Running Containers
+        run: docker container ls
+
+      - name: Push Docker Image to Docker Hub
+        run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/university-devops-project:staging
